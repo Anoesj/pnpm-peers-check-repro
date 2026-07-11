@@ -10,7 +10,9 @@ Command line interface (`pnpm peers check`)
 
 ### Link to the code that reproduces this issue or a replay of the bug
 
-<!-- repro repo URL goes here -->
+https://github.com/Anoesj/pnpm-peers-check-repro
+
+(clone, `pnpm install`, `pnpm peers check` — the `packageManager` field pins pnpm 11.11.0)
 
 ### Reproduction steps
 
