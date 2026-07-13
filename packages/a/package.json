@@ -1,7 +1,1 @@
-{
-  "name": "@repro/a",
-  "version": "0.0.0",
-  "dependencies": {
-    "is-odd": "3.0.1"
-  }
-}
+{ "name": "@repro/a", "version": "0.0.0" }

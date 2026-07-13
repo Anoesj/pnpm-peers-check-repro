@@ -16,7 +16,8 @@ https://github.com/Anoesj/pnpm-peers-check-repro
 
 ### Reproduction steps
 
-Minimal workspace (4 files):
+Minimal workspace (4 files, zero npm dependencies — the crash doesn't need any
+actual packages installed, just a workspace with more than one importer):
 
 **`package.json`**
 ```json
@@ -38,12 +39,7 @@ sharedWorkspaceLockfile: false
 
 **`packages/a/package.json`**
 ```json
-{ "name": "@repro/a", "version": "0.0.0", "dependencies": { "is-odd": "3.0.1" } }
-```
-
-**`packages/b/package.json`**
-```json
-{ "name": "@repro/b", "version": "0.0.0", "dependencies": { "is-even": "1.0.0" } }
+{ "name": "@repro/a", "version": "0.0.0" }
 ```
 
 Then:
@@ -77,9 +73,8 @@ Exit code `1`.
 ### Root cause
 
 With `sharedWorkspaceLockfile: false`, each workspace project gets its own lockfile
-(`packages/a/pnpm-lock.yaml`, `packages/b/pnpm-lock.yaml`) and the root
-`pnpm-lock.yaml` contains only the `.` importer. No single lockfile contains the
-`packages/a` / `packages/b` importer keys.
+(`packages/a/pnpm-lock.yaml`) and the root `pnpm-lock.yaml` contains only the `.`
+importer. No single lockfile contains the `packages/a` importer key.
 
 `checkPeerDependenciesFromLockfile` loads one lockfile but still walks it with the
 full set of workspace importer ids. In `lockfileWalkerGroupImporterSteps`:
@@ -103,8 +98,8 @@ subsequent `.devDependencies` access throws.
 
 **Control (confirms the trigger):** the exact same workspace with
 `sharedWorkspaceLockfile: false` removed produces a single root lockfile whose
-`importers:` map contains `.`, `packages/a`, and `packages/b`; `pnpm peers check`
-then prints `No peer dependency issues found` and exits `0`.
+`importers:` map contains both `.` and `packages/a`; `pnpm peers check` then prints
+`No peer dependency issues found` and exits `0`.
 
 Suggested fix: `pnpm peers check` should either read each project's own lockfile when
 `sharedWorkspaceLockfile` is `false`, or guard against a missing importer snapshot in

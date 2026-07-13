@@ -1,6 +1,8 @@
 # pnpm `peers check` crash repro (`sharedWorkspaceLockfile: false`)
 
-Minimal reproduction for a crash in `pnpm peers check`.
+Minimal reproduction for a crash in `pnpm peers check`. Two-project workspace
+(root + `packages/a`), neither with any actual npm dependencies — the crash only
+needs more than one workspace importer, not any installed package.
 
 ## Repro
 
